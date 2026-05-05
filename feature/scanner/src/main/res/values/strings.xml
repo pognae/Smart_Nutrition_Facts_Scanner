@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scanner_title">영양표 스캔</string>
+    <string name="scanner_hint">식품 뒷면의 영양 정보가 잘 보이게 비춰 주세요.</string>
+    <string name="scanner_analyze">표 분석하기</string>
+    <string name="scanner_analyzing">텍스트 인식 중…</string>
+    <string name="scanner_permission_rationale">카메라 권한이 필요합니다.</string>
+    <string name="scanner_request_permission">권한 허용하기</string>
+    <string name="capture_decode_error">이미지를 읽을 수 없습니다.</string>
+    <string name="capture_failed">촬영에 실패했습니다.</string>
+    <string name="score_factors">점수에 반영된 요소</string>
+    <string name="nutrient_calories">열량: %1$s kcal</string>
+    <string name="nutrient_sugar">당류: %1$s g</string>
+    <string name="nutrient_sodium">나트륨: %1$s mg</string>
+    <string name="result_health_score">건강 점수</string>
+    <string name="result_nutrients">추정 영양 값</string>
+    <string name="result_ocr_confidence">인식 신뢰도</string>
+    <string name="result_close">닫기</string>
+    <string name="result_retry">다시 찍기</string>
+    <string name="conf_high">높음</string>
+    <string name="conf_partial">일부</string>
+    <string name="conf_low">낮음</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_g">g</string>
+    <string name="unit_mg">mg</string>
+    <string name="value_unknown">—</string>
+</resources>
