@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.camerax.view)
 
     implementation(libs.mlkit.text.korean)
+    implementation(libs.mlkit.text.latin)
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)

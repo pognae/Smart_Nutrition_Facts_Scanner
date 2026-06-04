@@ -81,7 +81,7 @@ fun NutritionScannerRoute(
         val provider = context.getCameraProviderSuspending()
         val preview = Preview.Builder().build().also { it.setSurfaceProvider(pv.surfaceProvider) }
         val capture = ImageCapture.Builder()
-            .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+            .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
             .build()
         imageCapture = capture
         provider.unbindAll()
@@ -147,11 +147,11 @@ fun NutritionScannerRoute(
                                 object : ImageCapture.OnImageSavedCallback {
                                     override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                                         val bmp = BitmapFactory.decodeFile(file.absolutePath)
-                                        file.delete()
                                         mainExecutor.execute {
                                             if (bmp != null) {
-                                                viewModel.analyzeFrame(bmp)
+                                                viewModel.analyzeCapturedPhoto(bmp, file)
                                             } else {
+                                                file.delete()
                                                 viewModel.showError(
                                                     context.getString(R.string.capture_decode_error),
                                                 )
@@ -247,6 +247,7 @@ private fun ResultDialog(
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
 ) {
+    val labelFound = scan.isNutritionLabelFound
     val scoreColor = when {
         scan.health.score >= 80 -> SnfColors.ScoreHigh
         scan.health.score >= 50 -> SnfColors.ScoreMid
@@ -275,32 +276,48 @@ private fun ResultDialog(
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Text(
-                            text = "${scan.health.score} · ${scan.health.label}",
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = scoreColor,
-                        )
+                        if (labelFound) {
+                            Text(
+                                text = "${scan.health.score} · ${scan.health.label}",
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = scoreColor,
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.result_label_not_found),
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(R.string.result_label_not_found_hint),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
-                Text(
-                    text = stringResource(R.string.result_nutrients),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                Text(formatNutrients(scan))
-                Text(
-                    text = stringResource(R.string.result_ocr_confidence) + ": " + confidenceLabel(scan.parseConfidence),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = stringResource(R.string.score_factors),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                scan.health.factors.forEach { f ->
+                if (labelFound) {
                     Text(
-                        text = "• ${f.name}: ${f.detail}",
-                        style = MaterialTheme.typography.bodyLarge,
+                        text = stringResource(R.string.result_nutrients),
+                        style = MaterialTheme.typography.titleLarge,
                     )
+                    Text(formatNutrients(scan))
+                    Text(
+                        text = stringResource(R.string.result_ocr_confidence) + ": " + confidenceLabel(scan.parseConfidence),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(R.string.score_factors),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    scan.health.factors.forEach { f ->
+                        Text(
+                            text = "• ${f.name}: ${f.detail}",
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
                 }
             }
         },

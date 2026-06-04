@@ -1,5 +1,6 @@
 package com.smartnutrition.core.analysis
 
+import com.smartnutrition.core.model.AppLanguage
 import com.smartnutrition.core.model.ScanResult
 
 /**
@@ -10,9 +11,9 @@ class NutritionAnalysisPipeline(
     private val calculator: HealthScoreCalculator = HealthScoreCalculator(),
 ) {
 
-    fun analyze(ocrText: String): ScanResult {
+    fun analyze(ocrText: String, language: AppLanguage = AppLanguage.Korean): ScanResult {
         val (nutrients, confidence) = parser.parse(ocrText)
-        val health = calculator.calculate(nutrients)
+        val health = calculator.calculate(nutrients, language)
         return ScanResult(
             nutrients = nutrients,
             health = health,

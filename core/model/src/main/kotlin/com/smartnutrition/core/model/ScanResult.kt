@@ -8,7 +8,12 @@ data class ScanResult(
     val health: HealthScore,
     val ocrText: String,
     val parseConfidence: ParseConfidence,
-)
+) {
+    val isNutritionLabelFound: Boolean
+        get() = with(nutrients) {
+            caloriesKcal != null || sugarG != null || sodiumMg != null
+        }
+}
 
 enum class ParseConfidence {
     High,
